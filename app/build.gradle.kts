@@ -28,8 +28,8 @@ android {
         applicationId = "com.stative.mailbloom"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "2.241226-a"
+        versionCode = 2
+        versionName = "2.241226.1-a"
         // Application (client) id of the Entra app registration used for Microsoft sign-in.
         // Set `mailbloom.msClientId` in gradle.properties (or -P); empty hides nothing but
         // leaves Outlook accounts unable to sign in.

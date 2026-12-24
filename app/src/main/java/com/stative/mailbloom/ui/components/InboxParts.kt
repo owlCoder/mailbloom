@@ -35,31 +35,6 @@ import com.stative.mailbloom.ui.theme.MailTheme
 import com.stative.mailbloom.ui.theme.MailType
 import com.stative.mailbloom.ui.theme.appStyle
 
-/** The mailbox's name, small, over the list once the large one has scrolled away. */
-@Composable
-fun CollapsedTitle(title: String, visible: Boolean, modifier: Modifier = Modifier) {
-    val ground = MailTheme.colors.bg
-    AnimatedVisibility(visible, modifier, enter = fadeIn(), exit = fadeOut()) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(52.dp)
-                // The rows fade out under it instead of running into the status bar.
-                .background(Brush.verticalGradient(0f to ground, .72f to ground.copy(alpha = .97f), 1f to ground.copy(alpha = 0f))),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                title,
-                style = MailType.screenTitle,
-                color = MailTheme.colors.tx,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 32.dp),
-            )
-        }
-    }
-}
-
 /** The mailbox's name in large type, scrolling away with the list. */
 @Composable
 fun LargeHeading(
@@ -68,17 +43,30 @@ fun LargeHeading(
     modifier: Modifier = Modifier,
     /** Makes the subtitle a switcher, marked with a chevron. */
     onSubtitleClick: (() -> Unit)? = null,
+    /** Makes the title open something, marked with a chevron. */
+    onTitleClick: (() -> Unit)? = null,
+    titleClickLabel: String? = null,
 ) {
     val colors = MailTheme.colors
     Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp)) {
-        Text(
-            title,
-            style = appStyle(34f, FontWeight.Bold, 1.15f),
-            color = colors.tx,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(
+            if (onTitleClick == null) Modifier
+            else Modifier.clickable(role = Role.Button, onClickLabel = titleClickLabel, onClick = onTitleClick),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                title,
+                style = appStyle(34f, FontWeight.Bold, 1.15f),
+                color = colors.tx,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+            )
+            if (onTitleClick != null) {
+                Icon(MailIcons.Down, contentDescription = null, tint = colors.pri, modifier = Modifier.size(22.dp))
+            }
+        }
         Row(
             if (onSubtitleClick == null) Modifier
             else Modifier.clickable(role = Role.Button, onClick = onSubtitleClick).padding(vertical = 3.dp),

@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.animation.animateColorAsState
 import android.os.Build
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +29,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -59,6 +68,30 @@ import com.stative.mailbloom.ui.settings.SignatureScreen
 import com.stative.mailbloom.ui.theme.MailTheme
 
 private val PlainRoutes = setOf(Routes.COMPOSE)
+
+private const val SlideMillis = 380
+private const val FadeMillis = 220
+
+/** Quick to leave, long to settle, like the system's own push. */
+private fun screenSlide() = tween<IntOffset>(SlideMillis, easing = CubicBezierEasing(.32f, .72f, 0f, 1f))
+
+/**
+ * A destination on its own opaque ground, so two screens can slide past each other. The ground
+ * runs to the edges; what's on it stays clear of cutouts and side bars.
+ */
+private fun NavGraphBuilder.screen(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    content: @Composable (NavBackStackEntry) -> Unit,
+) = composable(route, arguments) { entry ->
+    // Mail being written sits on the plain color, everything built of cards on the grouped one.
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(if (route in PlainRoutes) MailTheme.colors.plain else MailTheme.colors.bg)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+    ) { content(entry) }
+}
 
 private val ToolbarRoutes = setOf(Routes.INBOX, Routes.MAIL_DETAIL)
 
@@ -100,40 +133,55 @@ fun RootNavigation(
     }
 
     val current by navController.currentBackStackEntryAsState()
-    // Mail and its lists sit on the plain color, everything built of cards on the grouped one.
-    val onPlain = current?.destination?.route in PlainRoutes
-    val base by animateColorAsState(
-        if (onPlain) MailTheme.colors.plain else MailTheme.colors.bg,
-        tween(210),
-        label = "base",
-    )
 
-    Box(Modifier.fillMaxSize().background(base)) {
+    Box(Modifier.fillMaxSize().background(MailTheme.colors.bg)) {
         NavHost(
-            // The ground runs to the edges; what's on it stays clear of cutouts and side bars.
-            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            modifier = Modifier.fillMaxSize(),
             navController = navController,
             startDestination = start,
-            // Fade through: screens are transparent over the shared ground, so they never overlap.
-            enterTransition = { fadeIn(tween(210, delayMillis = 70)) + scaleIn(tween(210, delayMillis = 70), initialScale = .97f) },
-            exitTransition = { fadeOut(tween(70)) },
-            popEnterTransition = { fadeIn(tween(210, delayMillis = 70)) },
-            popExitTransition = { fadeOut(tween(70)) },
+            // As on an iPhone: a new screen slides over from the right while the one under it
+            // drifts aside; writing comes up from below, and search simply appears.
+            enterTransition = {
+                when (targetState.destination.route) {
+                    Routes.COMPOSE -> slideInVertically(screenSlide()) { it }
+                    Routes.SEARCH -> fadeIn(tween(FadeMillis))
+                    else -> slideInHorizontally(screenSlide()) { it }
+                }
+            },
+            exitTransition = {
+                when (targetState.destination.route) {
+                    Routes.COMPOSE, Routes.SEARCH -> ExitTransition.KeepUntilTransitionsFinished
+                    else -> slideOutHorizontally(screenSlide()) { -it / 4 }
+                }
+            },
+            popEnterTransition = {
+                when (initialState.destination.route) {
+                    Routes.COMPOSE, Routes.SEARCH -> EnterTransition.None
+                    else -> slideInHorizontally(screenSlide()) { -it / 4 }
+                }
+            },
+            popExitTransition = {
+                when (initialState.destination.route) {
+                    Routes.COMPOSE -> slideOutVertically(screenSlide()) { it }
+                    Routes.SEARCH -> fadeOut(tween(FadeMillis))
+                    else -> slideOutHorizontally(screenSlide()) { it }
+                }
+            },
         ) {
-            composable(Routes.LANGUAGE) {
+            screen(Routes.LANGUAGE) {
                 LanguagePickerScreen(
                     selected = language,
                     onSelect = viewModel::setLanguage,
                     onNext = { go(Routes.WELCOME) },
                 )
             }
-            composable(Routes.WELCOME) {
+            screen(Routes.WELCOME) {
                 WelcomeScreen(
                     onAddAccount = { go(Routes.setup("email", firstRun = true)) },
                     onManual = { go(Routes.setup("manual", firstRun = true)) },
                 )
             }
-            composable(
+            screen(
                 Routes.SETUP,
                 arguments = listOf(
                     navArgument("start") { type = NavType.StringType; defaultValue = "email" },
@@ -153,14 +201,14 @@ fun RootNavigation(
                     },
                 )
             }
-            composable(Routes.NOTIFICATION_PERMISSION) {
+            screen(Routes.NOTIFICATION_PERMISSION) {
                 NotificationPermissionScreen { allow ->
                     viewModel.setNotificationsEnabled(allow)
                     navController.startOver(Routes.INBOX)
                 }
             }
 
-            composable(Routes.INBOX) {
+            screen(Routes.INBOX) {
                 InboxScreen(
                     onOpenMessage = { go(Routes.mailDetail(it)) },
                     onOpenDraft = { go(Routes.compose("draft", it)) },
@@ -171,22 +219,22 @@ fun RootNavigation(
                     onMailboxes = { go(Routes.MAILBOXES) },
                 )
             }
-            composable(Routes.MAILBOXES) { entry ->
+            screen(Routes.MAILBOXES) { entry ->
                 // The message list's own view model: what is picked here is shown there.
                 val inbox = remember(entry) { navController.getBackStackEntry(Routes.INBOX) }
                 MailboxesScreen(onBack = ::back, viewModel = hiltViewModel(inbox))
             }
-            composable(Routes.SEARCH) {
+            screen(Routes.SEARCH) {
                 SearchScreen(onBack = ::back, onOpenMessage = { go(Routes.mailDetail(it)) })
             }
-            composable(Routes.MAIL_DETAIL, arguments = listOf(navArgument("messageId") { type = NavType.StringType })) {
+            screen(Routes.MAIL_DETAIL, arguments = listOf(navArgument("messageId") { type = NavType.StringType })) {
                 MailDetailScreen(
                     onReply = { go(Routes.compose("reply", it)) },
                     onForward = { go(Routes.compose("forward", it)) },
                     onBack = ::back,
                 )
             }
-            composable(
+            screen(
                 Routes.COMPOSE,
                 arguments = listOf(
                     navArgument("mode") { type = NavType.StringType; defaultValue = "new" },
@@ -196,7 +244,7 @@ fun RootNavigation(
                 ComposeScreen(onClose = ::back)
             }
 
-            composable(Routes.SETTINGS) {
+            screen(Routes.SETTINGS) {
                 SettingsScreen(
                     onBack = ::back,
                     onEditAccount = { go(Routes.account(it)) },
@@ -210,29 +258,29 @@ fun RootNavigation(
                     onAbout = { go(Routes.ABOUT) },
                 )
             }
-            composable(Routes.ACCOUNT, arguments = listOf(navArgument("accountId") { type = NavType.StringType })) {
+            screen(Routes.ACCOUNT, arguments = listOf(navArgument("accountId") { type = NavType.StringType })) {
                 AccountEditScreen(
                     onBack = ::back,
                     onSignature = { go(Routes.signature(it)) },
                     onRemovedLast = { navController.startOver(Routes.WELCOME) },
                 )
             }
-            composable(Routes.MAIL_SETTINGS) {
+            screen(Routes.MAIL_SETTINGS) {
                 MailSettingsScreen(onBack = ::back, onCategories = { go(Routes.CATEGORIES) }, onSignature = { go(Routes.signature()) })
             }
-            composable(Routes.CATEGORIES) { CategoriesScreen(onBack = ::back) }
-            composable(Routes.SIGNATURE, arguments = listOf(navArgument("accountId") { type = NavType.StringType; defaultValue = "" })) {
+            screen(Routes.CATEGORIES) { CategoriesScreen(onBack = ::back) }
+            screen(Routes.SIGNATURE, arguments = listOf(navArgument("accountId") { type = NavType.StringType; defaultValue = "" })) {
                 SignatureScreen(onBack = ::back)
             }
-            composable(Routes.NOTIFICATIONS) { NotificationsScreen(onBack = ::back) }
-            composable(Routes.STORAGE) { StorageScreen(onBack = ::back) }
-            composable(Routes.APPEARANCE) { AppearanceScreen(onBack = ::back) }
-            composable(Routes.LANGUAGE_SETTINGS) { LanguageScreen(onBack = ::back) }
-            composable(Routes.PRIVACY) { PrivacyScreen(onBack = ::back) }
-            composable(Routes.ABOUT) {
+            screen(Routes.NOTIFICATIONS) { NotificationsScreen(onBack = ::back) }
+            screen(Routes.STORAGE) { StorageScreen(onBack = ::back) }
+            screen(Routes.APPEARANCE) { AppearanceScreen(onBack = ::back) }
+            screen(Routes.LANGUAGE_SETTINGS) { LanguageScreen(onBack = ::back) }
+            screen(Routes.PRIVACY) { PrivacyScreen(onBack = ::back) }
+            screen(Routes.ABOUT) {
                 AboutScreen(onBack = ::back, onPrivacy = { go(Routes.PRIVACY) }, onLicenses = { go(Routes.LICENSES) })
             }
-            composable(Routes.LICENSES) { LicensesScreen(onBack = ::back) }
+            screen(Routes.LICENSES) { LicensesScreen(onBack = ::back) }
         }
 
         SendStatus(

@@ -11,10 +11,7 @@ import com.stative.mailbloom.ui.components.Spinner
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
-import com.stative.mailbloom.ui.components.CollapsedTitle
 import com.stative.mailbloom.ui.components.LargeHeading
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.key
 import java.time.LocalDate
 import com.stative.mailbloom.ui.theme.appStyle
 import com.stative.mailbloom.ui.i18n.toLocale
@@ -36,6 +33,14 @@ import com.stative.mailbloom.ui.components.backdropSource
 import com.stative.mailbloom.ui.components.rememberBackdrop
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.stative.mailbloom.ui.components.CollapsingHeader
+import com.stative.mailbloom.ui.components.SegmentedTabs
+import com.stative.mailbloom.ui.components.fadeTopEdge
+import com.stative.mailbloom.ui.components.rememberHeaderState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -90,7 +95,6 @@ import com.stative.mailbloom.data.local.entity.SwipeAction as SwipeSetting
 import com.stative.mailbloom.ui.components.Banner
 import com.stative.mailbloom.ui.components.ButtonKind
 import com.stative.mailbloom.ui.components.Chip
-import com.stative.mailbloom.ui.components.ChipRow
 import com.stative.mailbloom.ui.components.ContentMaxWidth
 import com.stative.mailbloom.ui.components.EmptyState
 import com.stative.mailbloom.ui.components.IconAction
@@ -120,6 +124,10 @@ private val SnoozeColor = Color(0xFFFF9500)
 
 /** The purple iPhone Mail files things away in. */
 private val ArchiveColor = Color(0xFF5E5CE6)
+
+/** How long one list takes to give way to another. */
+private const val SwitchMillis = 260
+private val SwitchEasing = CubicBezierEasing(.32f, .72f, 0f, 1f)
 
 /** How far the list comes down to make room for the spinner. */
 private val PullRoom = 56.dp
@@ -171,17 +179,19 @@ fun InboxScreen(
         else -> unread
     }
 
-    // One scroll position per mailbox; it also tells the bar when the large title is gone.
-    val listState = key(state.mailbox) { rememberLazyListState() }
-    val chipScroll = rememberScrollState()
-    val collapseAt = with(LocalDensity.current) { 40.dp.roundToPx() }
-    val collapsed by remember(listState) {
-        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > collapseAt }
+    val header = rememberHeaderState()
+    // A newly opened list starts with its title showing; coming back to a list keeps it as it was.
+    var headerFor by rememberSaveable { mutableStateOf(state.mailbox.toString()) }
+    LaunchedEffect(state.mailbox) {
+        if (headerFor != state.mailbox.toString()) {
+            headerFor = state.mailbox.toString()
+            header.expand()
+        }
     }
     val shownTitle = if (state.selecting) strings.selectedCount(state.selectedIds.size) else title
-    // A list opened from the Mailboxes screen gets its own place in the row of chips.
+    // A list opened from the Mailboxes screen gets its own segment.
     val opened: Mailbox? = folder ?: Mailbox.Snoozed.takeIf { state.mailbox == it }
-    val chips = remember(state.categories, opened, title, strings) {
+    val tabs = remember(state.categories, opened, title, strings) {
         listOfNotNull<Chip<Mailbox>>(
             Chip(Mailbox.Inbox, strings.chipInbox),
             opened?.let { Chip(it, title) },
@@ -190,25 +200,7 @@ fun InboxScreen(
             Chip(Mailbox.Trash, strings.chipTrash),
         ) + state.categories.map { Chip<Mailbox>(Mailbox.Category(it.id), it.name) }
     }
-    val heading: @Composable () -> Unit = {
-        // Starts below the button to the mailboxes.
-        Column(Modifier.padding(top = 56.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            LargeHeading(
-                shownTitle,
-                if (state.selecting) title else subtitle,
-                onSubtitleClick = if (several && !state.selecting && folder == null) ({ showAccounts = true }) else null,
-            )
-            ChipRow(chips, { it == state.mailbox }, viewModel::selectMailbox, scroll = chipScroll, edge = 16.dp)
-            AnimatedVisibility(state.syncFailed) {
-                Banner(
-                    MailIcons.Warn,
-                    strings.syncFailed,
-                    Modifier.padding(horizontal = 16.dp),
-                    action = { SmallButton(strings.commonRetry, onClick = { viewModel.refresh() }) },
-                )
-            }
-        }
-    }
+    val openMailboxes = onMailboxes.takeUnless { state.selecting }
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -219,6 +211,44 @@ fun InboxScreen(
                 .wrapContentWidth()
                 .widthIn(max = ContentMaxWidth),
         ) {
+            CollapsingHeader(
+                header,
+                large = {
+                    LargeHeading(
+                        shownTitle,
+                        if (state.selecting) title else subtitle,
+                        Modifier.padding(top = 12.dp),
+                        onSubtitleClick = if (several && !state.selecting && folder == null) ({ showAccounts = true }) else null,
+                        onTitleClick = openMailboxes,
+                        titleClickLabel = strings.mailboxesTitle,
+                    )
+                },
+                compact = {
+                    Text(
+                        shownTitle,
+                        style = MailType.screenTitle,
+                        color = MailTheme.colors.tx,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = if (openMailboxes == null) Modifier
+                        else Modifier.clickable(role = Role.Button, onClickLabel = strings.mailboxesTitle, onClick = openMailboxes),
+                    )
+                },
+            )
+            SegmentedTabs(
+                tabs,
+                selected = state.mailbox,
+                onSelect = viewModel::selectMailbox,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
+            )
+            AnimatedVisibility(state.syncFailed) {
+                Banner(
+                    MailIcons.Warn,
+                    strings.syncFailed,
+                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    action = { SmallButton(strings.commonRetry, onClick = { viewModel.refresh() }) },
+                )
+            }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val pull = rememberPullToRefreshState()
                 PullToRefreshBox(
@@ -238,30 +268,40 @@ fun InboxScreen(
                         )
                     },
                 ) {
-                    Box(Modifier.graphicsLayer { translationY = pull.distanceFraction.coerceIn(0f, 1.5f) * PullRoom.toPx() }) {
+                    Box(
+                        Modifier
+                            .graphicsLayer { translationY = pull.distanceFraction.coerceIn(0f, 1.5f) * PullRoom.toPx() }
+                            // Inside the refresh box, so the title comes back before a pull starts.
+                            .nestedScroll(header.connection)
+                            .fadeTopEdge(),
+                    ) {
                         AnimatedContent(
-                            targetState = state.mailbox,
-                            transitionSpec = { fadeIn(tween(180, delayMillis = 60)) togetherWith fadeOut(tween(60)) },
+                            targetState = state,
+                            // The outgoing list keeps the state it was last shown with, rows and all.
+                            contentKey = { it.mailbox to it.isLoading },
+                            transitionSpec = {
+                                val from = tabs.indexOfFirst { it.value == initialState.mailbox }
+                                val to = tabs.indexOfFirst { it.value == targetState.mailbox }
+                                val side = if (from < 0 || to < 0 || from == to) 0 else if (to > from) 1 else -1
+                                (slideInHorizontally(tween(SwitchMillis, easing = SwitchEasing)) { side * it / 6 } +
+                                    fadeIn(tween(SwitchMillis, easing = SwitchEasing))) togetherWith
+                                    (slideOutHorizontally(tween(SwitchMillis, easing = SwitchEasing)) { -side * it / 6 } +
+                                        fadeOut(tween(SwitchMillis / 2))) using null
+                            },
                             label = "mailbox",
-                        ) { shownMailbox ->
-                            // The outgoing page keeps its old rows only until the new query arrives.
+                        ) { page ->
+                            val listState = rememberLazyListState()
+                            val current = page.mailbox == state.mailbox
                             when {
-                                state.isLoading || shownMailbox != state.mailbox -> Column {
-                                    heading()
-                                    Skeleton()
-                                }
-                                state.messages.isEmpty() -> Column {
-                                    heading()
-                                    Empty(state.mailbox, onRefresh = { viewModel.refresh() })
-                                }
+                                page.isLoading -> Skeleton()
+                                page.messages.isEmpty() -> Empty(page.mailbox, onRefresh = { viewModel.refresh() })
                                 else -> MessageList(
-                                    state = state,
+                                    state = page,
                                     listState = listState,
-                                    top = heading,
                                     onClick = { message ->
                                         when {
-                                            state.selecting -> viewModel.toggleSelection(message.id)
-                                            state.mailbox == Mailbox.Drafts -> onOpenDraft(message.id)
+                                            page.selecting -> viewModel.toggleSelection(message.id)
+                                            page.mailbox == Mailbox.Drafts -> onOpenDraft(message.id)
                                             else -> onOpenMessage(message.id)
                                         }
                                     },
@@ -269,41 +309,24 @@ fun InboxScreen(
                                     onSwipe = { id, action ->
                                         when {
                                             action == SwipeSetting.SNOOZE -> snoozing = id
-                                            action == SwipeSetting.DELETE && state.confirmDelete -> confirmSwipeDelete = id
+                                            action == SwipeSetting.DELETE && page.confirmDelete -> confirmSwipeDelete = id
                                             else -> viewModel.applySwipeAction(id, action)
                                         }
                                     },
                                     onUnsnooze = viewModel::unsnooze,
                                     onRestore = viewModel::restore,
                                     onDeleteForever = {
-                                        if (state.confirmDelete) confirmSwipeDelete = it
+                                        if (page.confirmDelete) confirmSwipeDelete = it
                                         else viewModel.deletePermanently(listOf(it))
                                     },
                                     onEmptyTrash = { confirmEmptyTrash = true },
-                                    onLoadMore = viewModel::loadMore,
+                                    onLoadMore = { if (current) viewModel.loadMore() },
                                 )
                             }
                         }
                     }
                 }
-                CollapsedTitle(shownTitle, visible = collapsed && state.messages.isNotEmpty())
             }
-        }
-
-        if (!state.selecting) {
-            GlassButton(
-                MailIcons.Folder,
-                strings.mailboxesTitle,
-                onMailboxes,
-                backdrop = backdrop,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .widthIn(max = ContentMaxWidth)
-                    .fillMaxWidth()
-                    .wrapContentWidth(Alignment.Start)
-                    .padding(start = 16.dp, top = 4.dp),
-            )
         }
 
         if (state.selecting) {
@@ -522,7 +545,6 @@ private fun Empty(mailbox: Mailbox, onRefresh: () -> Unit) {
 private fun MessageList(
     state: InboxUiState,
     listState: LazyListState,
-    top: @Composable () -> Unit,
     onClick: (MessageListItemUi) -> Unit,
     onLongClick: (MessageListItemUi) -> Unit,
     onSwipe: (String, SwipeSetting) -> Unit,
@@ -566,9 +588,8 @@ private fun MessageList(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         // Room for the floating toolbar, so the last row can scroll out from under it.
-        contentPadding = PaddingValues(bottom = 100.dp + bottomInset),
+        contentPadding = PaddingValues(top = 6.dp, bottom = 100.dp + bottomInset),
     ) {
-        item(key = "heading", contentType = "heading") { top() }
         if (inTrash) {
             item(key = "trash-header", contentType = "trash-header") {
                 Row(
@@ -666,7 +687,7 @@ private fun LoadMoreEffect(listState: LazyListState, messageCount: Int, onLoadMo
 private fun FollowNewMail(listState: LazyListState, newestId: String?) {
     LaunchedEffect(newestId) {
         withFrameNanos { }
-        if (listState.firstVisibleItemIndex in 1..NEW_MAIL_FOLLOW_ROWS && !listState.isScrollInProgress) {
+        if (listState.firstVisibleItemIndex in 0 until NEW_MAIL_FOLLOW_ROWS && !listState.isScrollInProgress) {
             listState.animateScrollToItem(0)
         }
     }
