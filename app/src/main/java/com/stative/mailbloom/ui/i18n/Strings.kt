@@ -368,6 +368,8 @@ interface Strings {
     val privacyPolicy: String
     val openSourceLicenses: String
     fun copyright(value: String): String
+    val exactAlarmsAction: String
+    val exactAlarmsSub: String
 
     // counts
     fun messagesCount(count: Int): String

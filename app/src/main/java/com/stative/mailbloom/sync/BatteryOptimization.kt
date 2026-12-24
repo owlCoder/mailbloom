@@ -9,7 +9,7 @@ import android.provider.Settings
 /**
  * Battery-optimization exemption helper. OEM skins (MIUI/HyperOS, etc.) only
  * let background sync run reliably once the app is exempt from battery
- * optimization — this surfaces the system prompt for that.
+ * optimization — this leads to the page where that is set.
  */
 object BatteryOptimization {
 
@@ -18,19 +18,13 @@ object BatteryOptimization {
         return pm.isIgnoringBatteryOptimizations(context.packageName)
     }
 
-    fun requestExemption(context: Context) {
-        if (isIgnoringOptimizations(context)) return
-        val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-            data = Uri.parse("package:${context.packageName}")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        runCatching { context.startActivity(direct) }.onFailure {
-            runCatching {
-                context.startActivity(
-                    Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }
-        }
+    /**
+     * Opens the app's own system page, where the user can set battery use to unrestricted.
+     * The one-tap system dialog needs a permission Google Play keeps from mail apps.
+     */
+    fun openSettings(context: Context) {
+        val page = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(page) }
     }
 }

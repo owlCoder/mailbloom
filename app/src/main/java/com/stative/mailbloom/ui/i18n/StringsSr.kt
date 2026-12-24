@@ -320,7 +320,7 @@ internal object SrStrings : Strings {
     override val newMail = "Nova pošta"
     override val newMailSub = "Obaveštenje za svaku novu poruku u prijemnom sandučetu."
     override val sound = "Zvuk"
-    override val batteryBanner = "Pošta ne stiže u pozadini? Dozvoli rad u pozadini."
+    override val batteryBanner = "Pošta ne stiže u pozadini? U podešavanjima aplikacije, pod Baterija, izaberi „Neograničeno“."
     override val notificationsBlocked = "Telefon blokira obaveštenja za Mailbloom."
     override val themeAuto = "Automatski"
     override val themeLight = "Svetla"
@@ -345,6 +345,8 @@ internal object SrStrings : Strings {
     override val privacyPolicy = "Politika privatnosti"
     override val openSourceLicenses = "Licence otvorenog koda"
     override fun copyright(value: String) = "© $value Stative Software Solution. Sva prava zadržana."
+    override val exactAlarmsAction = "Otvori „Alarmi i podsetnici“"
+    override val exactAlarmsSub = "Bez te dozvole zakazano slanje, podsetnici i provera nove pošte mogu da kasne."
 
     // counts
     override fun messagesCount(count: Int) = "$count ${serbianPlural(count, "poruka", "poruke", "poruka")}"

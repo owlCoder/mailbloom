@@ -320,7 +320,7 @@ internal object EnStrings : Strings {
     override val newMail = "New mail"
     override val newMailSub = "A notification for each new message in the inbox."
     override val sound = "Sound"
-    override val batteryBanner = "Mail not arriving in the background? Allow background activity."
+    override val batteryBanner = "Mail not arriving in the background? In the app settings, under Battery, choose “Unrestricted”."
     override val notificationsBlocked = "The phone is blocking Mailbloom’s notifications."
     override val themeAuto = "Automatic"
     override val themeLight = "Light"
@@ -345,6 +345,8 @@ internal object EnStrings : Strings {
     override val privacyPolicy = "Privacy policy"
     override val openSourceLicenses = "Open-source licenses"
     override fun copyright(value: String) = "© $value Stative Software Solution. All rights reserved."
+    override val exactAlarmsAction = "Open “Alarms & reminders”"
+    override val exactAlarmsSub = "Without that permission, scheduled send, reminders and mail checks may be late."
 
     // counts
     override fun messagesCount(count: Int) = "$count ${plural(count, "message", "messages")}"

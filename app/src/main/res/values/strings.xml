@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Mailbloom</string>
 
-    <string name="idle_sync_channel_name">Sinhronizacija</string>
-    <string name="idle_sync_notification_title">Mailbloom</string>
 
     <string name="new_mail_channel_name">Novi mejlovi</string>
     <string name="new_mail_quiet_channel_name">Novi mejlovi u tihim satima</string>

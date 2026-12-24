@@ -4,13 +4,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Exact alarms: OEM-resilient sync trigger alongside WorkManager (MIUI/HyperOS throttle WM). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:name=".MailApp"
@@ -168,14 +165,6 @@
             android:name=".sync.LaterAlarmReceiver"
             android:exported="false" />
 
-        <!-- Foreground service holding the IMAP IDLE connection while the app is
-             active/briefly backgrounded; WorkManager takes over once it stops
-             (see sync/ layer) so battery use stays bounded. -->
-        <service
-            android:name=".sync.IdleSyncService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-
         <!-- OEM-resilient exact-alarm sync trigger (runs alongside WorkManager) +
              re-arms all account alarms on boot/update. -->
         <receiver
@@ -184,6 +173,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 

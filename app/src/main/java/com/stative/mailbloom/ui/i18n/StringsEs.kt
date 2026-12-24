@@ -320,7 +320,7 @@ internal object EsStrings : Strings {
     override val newMail = "Correo nuevo"
     override val newMailSub = "Un aviso por cada mensaje nuevo en la bandeja de entrada."
     override val sound = "Sonido"
-    override val batteryBanner = "¿No llega correo en segundo plano? Permite la actividad en segundo plano."
+    override val batteryBanner = "¿No llega correo en segundo plano? En los ajustes de la app, en Batería, elige «Sin restricciones»."
     override val notificationsBlocked = "El teléfono bloquea las notificaciones de Mailbloom."
     override val themeAuto = "Automático"
     override val themeLight = "Claro"
@@ -345,6 +345,8 @@ internal object EsStrings : Strings {
     override val privacyPolicy = "Política de privacidad"
     override val openSourceLicenses = "Licencias de código abierto"
     override fun copyright(value: String) = "© $value Stative Software Solution. Todos los derechos reservados."
+    override val exactAlarmsAction = "Abrir «Alarmas y recordatorios»"
+    override val exactAlarmsSub = "Sin ese permiso, los envíos programados, los recordatorios y la comprobación del correo pueden retrasarse."
 
     // counts
     override fun messagesCount(count: Int) = "$count ${plural(count, "mensaje", "mensajes")}"

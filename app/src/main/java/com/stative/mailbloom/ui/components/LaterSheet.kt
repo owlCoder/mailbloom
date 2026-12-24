@@ -84,6 +84,7 @@ fun LaterSheet(
                 ListRow(strings.laterCustom, position = GroupPosition.LAST, onClick = { custom = true })
             }
         }
+        ExactAlarmNotice()
     }
 }
 

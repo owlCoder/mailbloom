@@ -292,7 +292,7 @@ fun InboxScreen(
 
         if (!state.selecting) {
             GlassButton(
-                MailIcons.Back,
+                MailIcons.Folder,
                 strings.mailboxesTitle,
                 onMailboxes,
                 backdrop = backdrop,

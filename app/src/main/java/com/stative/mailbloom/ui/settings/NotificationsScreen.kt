@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import com.stative.mailbloom.ui.components.ClockWheels
+import com.stative.mailbloom.ui.components.ExactAlarmNotice
 import com.stative.mailbloom.ui.components.WheelGroup
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -135,8 +136,9 @@ fun NotificationsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltV
             Fix(strings.commonOpen, strings.notificationsBlocked) { context.openNotificationSettings() }
         }
         if (!batteryExempt) {
-            Fix(strings.commonAllow, strings.batteryBanner) { BatteryOptimization.requestExemption(context) }
+            Fix(strings.commonOpen, strings.batteryBanner) { BatteryOptimization.openSettings(context) }
         }
+        ExactAlarmNotice()
     }
 
     val editingStart = pickingStart

@@ -320,7 +320,7 @@ internal object DeStrings : Strings {
     override val newMail = "Neue E-Mails"
     override val newMailSub = "Eine Benachrichtigung für jede neue Nachricht im Eingang."
     override val sound = "Ton"
-    override val batteryBanner = "Kommen im Hintergrund keine E-Mails an? Hintergrundaktivität erlauben."
+    override val batteryBanner = "Kommen im Hintergrund keine E-Mails an? Wähle in den App-Einstellungen unter Akku „Nicht eingeschränkt“."
     override val notificationsBlocked = "Das Telefon blockiert Benachrichtigungen von Mailbloom."
     override val themeAuto = "Automatisch"
     override val themeLight = "Hell"
@@ -345,6 +345,8 @@ internal object DeStrings : Strings {
     override val privacyPolicy = "Datenschutzerklärung"
     override val openSourceLicenses = "Open-Source-Lizenzen"
     override fun copyright(value: String) = "© $value Stative Software Solution. Alle Rechte vorbehalten."
+    override val exactAlarmsAction = "„Wecker & Erinnerungen“ öffnen"
+    override val exactAlarmsSub = "Ohne diese Berechtigung können geplantes Senden, Erinnerungen und der Abruf verspätet sein."
 
     // counts
     override fun messagesCount(count: Int) = "$count ${plural(count, "Nachricht", "Nachrichten")}"

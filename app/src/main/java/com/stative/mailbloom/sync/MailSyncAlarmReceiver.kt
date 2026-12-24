@@ -1,6 +1,7 @@
 package com.stative.mailbloom.sync
 
 import com.stative.mailbloom.data.repository.LaterActions
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -17,7 +18,7 @@ import javax.inject.Inject
 
 /**
  * Fires the exact per-account sync alarm (see [MailAlarmScheduler]) and, on
- * device boot / app update, re-arms alarms for all accounts. Each fire syncs
+ * device boot, app update or a newly allowed exact alarm, re-arms alarms for all accounts. Each fire syncs
  * the account and re-arms the next interval so the chain survives OEM killers.
  */
 @AndroidEntryPoint
@@ -35,8 +36,10 @@ class MailSyncAlarmReceiver : BroadcastReceiver() {
         appScope.launch {
             try {
                 when (intent.action) {
-                    Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                        // Re-arm every account's alarm after reboot/update.
+                    Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+                    AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
+                    -> {
+                        // Re-arm after a reboot or update, and as exact once that is allowed.
                         val accounts = accountRepository.observeAccounts().first()
                         alarmScheduler.rescheduleAll(accounts.map { it.id to it.syncIntervalMinutes })
                         later.rearm()

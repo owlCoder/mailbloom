@@ -18,15 +18,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.stative.mailbloom.core.local.AppIconSwitcher
 import com.stative.mailbloom.data.local.dao.AccountDao
-import com.stative.mailbloom.sync.IdleSyncService
 import com.stative.mailbloom.sync.NewMailNotifier
 import com.stative.mailbloom.sync.SyncScheduler
 import com.stative.mailbloom.ui.account.OAuthRedirects
@@ -40,9 +36,7 @@ import com.stative.mailbloom.ui.navigation.RootNavigation
 import com.stative.mailbloom.ui.theme.MailbloomTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -67,7 +61,6 @@ class MainActivity : FragmentActivity() {
         // A recreated activity gets the same intent again; acting on it twice would reopen
         // the message or replay a sign-in redirect.
         if (savedInstanceState == null) handle(intent)
-        keepPushAlive()
         rearmSync()
         hideFromRecentsWhileLockable()
 
@@ -149,31 +142,6 @@ class MainActivity : FragmentActivity() {
     private fun handle(intent: Intent?) {
         OAuthRedirects.offer(intent)
         intent?.getStringExtra(NewMailNotifier.EXTRA_MESSAGE_ID)?.let { openMessageId = it }
-    }
-
-    /**
-     * Runs the IDLE service while the app is visible and an account supports IDLE. Tied to
-     * STARTED because the service stops itself after the app has been in the background for a
-     * while, and coming back doesn't run onCreate again.
-     */
-    private fun keepPushAlive() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                accountDao.getActiveAccounts()
-                    .map { accounts -> accounts.any { it.supportsIdle } }
-                    .distinctUntilChanged()
-                    .collect { hasIdleAccount ->
-                        if (hasIdleAccount) {
-                            runCatching {
-                                ContextCompat.startForegroundService(
-                                    this@MainActivity,
-                                    Intent(this@MainActivity, IdleSyncService::class.java),
-                                )
-                            }
-                        }
-                    }
-            }
-        }
     }
 
     /** Puts the periodic sync back if the system dropped it; a no-op when it is in place. */

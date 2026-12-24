@@ -26,9 +26,7 @@ import com.stative.mailbloom.data.local.entity.MessageEntity
  * [SyncRepository] after a sync pass upserts new messages into an INBOX-type folder —
  * Sent/Drafts/Trash syncs never reach here, only genuinely new incoming mail does.
  *
- * Separate notification channel from [IdleSyncService]'s silent "sync active" channel:
- * that one is `IMPORTANCE_MIN`/ongoing (a status indicator, not an alert), this one is
- * `IMPORTANCE_DEFAULT` so it actually notifies the user the way a mail app should.
+ * The channel is `IMPORTANCE_DEFAULT`, so it notifies the user the way a mail app should.
  *
  * When more than one message arrives in a single sync pass, each message gets its own child
  * notification (unique id derived from [MessageEntity.id], same [GROUP_KEY]) in addition to a

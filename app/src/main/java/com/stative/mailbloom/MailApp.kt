@@ -2,9 +2,15 @@ package com.stative.mailbloom
 
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.work.Configuration
+import com.stative.mailbloom.sync.ForegroundPush
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * [Configuration.Provider] is required so WorkManager builds [MailSyncWorker] through Hilt
@@ -17,6 +23,18 @@ class MailApp : Application(), Configuration.Provider {
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject
+    lateinit var foregroundPush: ForegroundPush
+
+    override fun onCreate() {
+        super.onCreate()
+        // The process lifecycle, so a rotation does not reconnect.
+        val process = ProcessLifecycleOwner.get()
+        process.lifecycleScope.launch {
+            process.repeatOnLifecycle(Lifecycle.State.STARTED) { foregroundPush.watch() }
+        }
+    }
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()

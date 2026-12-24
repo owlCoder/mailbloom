@@ -55,7 +55,7 @@ private const val SQL_CHUNK_SIZE = 500
 /**
  * Single fetch-and-upsert path for one account's folders, shared by
  * [com.stative.mailbloom.sync.MailSyncWorker] (periodic fallback) and
- * [com.stative.mailbloom.sync.IdleSyncService] (IDLE push callback) so there is exactly one place
+ * [com.stative.mailbloom.sync.ForegroundPush] (IDLE push callback) so there is exactly one place
  * that talks to both [ImapClient] and Room — avoids two divergent copies of fetch/parse/upsert
  * logic that could drift (e.g. one path forgetting to run [CategoryMatcher]).
  */
@@ -73,7 +73,7 @@ class SyncRepository @Inject constructor(
 ) {
 
     /** Serializes sync passes per account (keyed by accountId) — [com.stative.mailbloom.sync.MailSyncWorker]'s
-     * periodic pass and [com.stative.mailbloom.sync.IdleSyncService]'s IDLE push callback can otherwise fire
+     * periodic pass and [com.stative.mailbloom.sync.ForegroundPush]'s IDLE push callback can otherwise fire
      * for the same account at nearly the same time, both read the same stale highest-known
      * uid, both fetch the same "new" messages from IMAP, and both notify — the exact cause of
      * the duplicate-notification-on-resync symptom. Per-account (not global) so one slow

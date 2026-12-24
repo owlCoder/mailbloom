@@ -12,8 +12,8 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * Fallback periodic sync path — runs on WorkManager's schedule (see [SyncScheduler]) for
- * accounts without IMAP IDLE support, and for every account once [IdleSyncService] isn't
- * running (app backgrounded past its timeout). Connects, fetches new mail since the last
+ * accounts without IMAP IDLE support, and for every account while the app is not on screen
+ * (see [ForegroundPush]). Connects, fetches new mail since the last
  * known UID per folder, upserts into Room, and finishes — no long-lived connection is held
  * here, so this alone cannot drain battery the way an always-on socket would.
  */

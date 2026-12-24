@@ -18,8 +18,8 @@ import com.stative.mailbloom.data.local.entity.AccountEntity
 /**
  * Thin [WorkManager] wrapper scheduling one [MailSyncWorker] [androidx.work.PeriodicWorkRequest]
  * per account. This is the fallback/baseline sync path — it runs regardless of whether
- * [IdleSyncService] is also active, so accounts without IDLE support (or once the foreground
- * service has stopped) still get bounded, Doze-aware periodic sync.
+ * [ForegroundPush] is connected, so accounts without IDLE support (and every account while the
+ * app is not on screen) still get bounded, Doze-aware periodic sync.
  *
  * Unique work name is keyed by account id so scheduling account B never clobbers account A's
  * periodic request, and re-scheduling the same account (e.g. after editing its sync interval)

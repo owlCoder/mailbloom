@@ -87,38 +87,10 @@ fun SearchScreen(
             .widthIn(max = ContentMaxWidth),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        val filters = state.filters
-        val account = state.accounts.firstOrNull { it.id == filters.accountId }
-        ChipRow(
-            chips = listOf(
-                Chip(Filter.ACCOUNT, account?.email ?: strings.allAccounts),
-                Chip(Filter.ATTACHMENT, strings.filterHasAttachment),
-                Chip(Filter.UNREAD, strings.filterUnread),
-                Chip(Filter.STARRED, strings.filterStarred),
-            ),
-            isSelected = {
-                when (it) {
-                    Filter.ACCOUNT -> account != null || filters.isDefault
-                    Filter.ATTACHMENT -> filters.hasAttachment
-                    Filter.UNREAD -> filters.unread
-                    Filter.STARRED -> filters.starred
-                }
-            },
-            onSelect = {
-                when (it) {
-                    Filter.ACCOUNT -> pickingAccount = true
-                    Filter.ATTACHMENT -> viewModel.toggleAttachment()
-                    Filter.UNREAD -> viewModel.toggleUnread()
-                    Filter.STARRED -> viewModel.toggleStarred()
-                }
-            },
-            modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
-        )
-
         val results = state.results
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth().fadeTopEdge(),
-            contentPadding = PaddingValues(bottom = 8.dp),
+            contentPadding = PaddingValues(vertical = 8.dp),
         ) {
             if (viewModel.query.isBlank() || results == null) {
                 if (state.recent.isNotEmpty()) {
@@ -162,6 +134,34 @@ fun SearchScreen(
                 }
             }
         }
+
+        val filters = state.filters
+        val account = state.accounts.firstOrNull { it.id == filters.accountId }
+        ChipRow(
+            chips = listOf(
+                Chip(Filter.ACCOUNT, account?.email ?: strings.allAccounts),
+                Chip(Filter.ATTACHMENT, strings.filterHasAttachment),
+                Chip(Filter.UNREAD, strings.filterUnread),
+                Chip(Filter.STARRED, strings.filterStarred),
+            ),
+            isSelected = {
+                when (it) {
+                    Filter.ACCOUNT -> account != null || filters.isDefault
+                    Filter.ATTACHMENT -> filters.hasAttachment
+                    Filter.UNREAD -> filters.unread
+                    Filter.STARRED -> filters.starred
+                }
+            },
+            onSelect = {
+                when (it) {
+                    Filter.ACCOUNT -> pickingAccount = true
+                    Filter.ATTACHMENT -> viewModel.toggleAttachment()
+                    Filter.UNREAD -> viewModel.toggleUnread()
+                    Filter.STARRED -> viewModel.toggleStarred()
+                }
+            },
+            edge = 16.dp,
+        )
 
         SearchField(
             query = viewModel.query,

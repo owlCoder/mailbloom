@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +26,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.stative.mailbloom.ui.components.AppBar
 import com.stative.mailbloom.ui.components.IconTile
+import com.stative.mailbloom.ui.components.ListGroup
+import com.stative.mailbloom.ui.components.ListRow
+import com.stative.mailbloom.ui.account.openWebPage
 import com.stative.mailbloom.ui.components.MailCard
 import com.stative.mailbloom.ui.components.MailIcons
 import com.stative.mailbloom.ui.components.MailScreen
@@ -33,10 +37,13 @@ import com.stative.mailbloom.ui.theme.MailTheme
 import com.stative.mailbloom.ui.theme.MailType
 import com.stative.mailbloom.ui.theme.appStyle
 
+private const val PRIVACY_URL = "https://stative.nl/mailbloom/privacy/"
+
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {
     val strings = LocalStrings.current
     val colors = MailTheme.colors
+    val context = LocalContext.current
     val points = listOf(
         Point(MailIcons.Lock, Color(0xFF34C759), strings.privacyDirectTitle, strings.privacyDirectText),
         Point(MailIcons.Shield, Color(0xFFFF9500), strings.privacyPasswordsTitle, strings.privacyPasswordsText),
@@ -78,6 +85,10 @@ fun PrivacyScreen(onBack: () -> Unit) {
                     }
                 }
             }
+        }
+
+        ListGroup {
+            ListRow(strings.privacyPolicy, value = "stative.nl", onClick = { context.openWebPage(PRIVACY_URL) })
         }
     }
 }

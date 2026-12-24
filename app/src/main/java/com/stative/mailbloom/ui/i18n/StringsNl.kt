@@ -320,7 +320,7 @@ internal object NlStrings : Strings {
     override val newMail = "Nieuwe mail"
     override val newMailSub = "Een melding voor elk nieuw bericht in de inbox."
     override val sound = "Geluid"
-    override val batteryBanner = "Komt mail niet binnen op de achtergrond? Sta activiteit op de achtergrond toe."
+    override val batteryBanner = "Komt mail niet binnen op de achtergrond? Kies in de app-instellingen onder Batterij voor “Onbeperkt”."
     override val notificationsBlocked = "De telefoon blokkeert meldingen van Mailbloom."
     override val themeAuto = "Automatisch"
     override val themeLight = "Licht"
@@ -345,6 +345,8 @@ internal object NlStrings : Strings {
     override val privacyPolicy = "Privacybeleid"
     override val openSourceLicenses = "Opensourcelicenties"
     override fun copyright(value: String) = "© $value Stative Software Solution. Alle rechten voorbehouden."
+    override val exactAlarmsAction = "“Wekkers en herinneringen” openen"
+    override val exactAlarmsSub = "Zonder die toestemming kunnen gepland verzenden, herinneringen en e-mailcontrole te laat zijn."
 
     // counts
     override fun messagesCount(count: Int) = "$count ${plural(count, "bericht", "berichten")}"
