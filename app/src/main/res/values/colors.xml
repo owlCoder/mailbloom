@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Splash follows the system light/dark theme (values-night overrides):
-         light = light canvas + primary glyph, dark = ink canvas + primary glyph. -->
-    <color name="splash_background">#F5F9FE</color>
-    <color name="splash_glyph">#C9A227</color>
-    <color name="splash_ink">#221C30</color>
-    <!-- windowBackground: shows through edge-to-edge insets and nav transitions
-         before Compose draws — must match AppColors.canvasTop, not AppCompat's
-         light default, or the app looks lighter than design-reference.html. -->
-    <color name="window_background">#F5F9FE</color>
+    <!-- Splash and window background of the default theme. -->
+    <color name="splash_background">#F2F2F7</color>
+    <color name="splash_ink">#111827</color>
+    <color name="splash_muted">#5F636F</color>
+    <color name="window_background">#F2F2F7</color>
 </resources>

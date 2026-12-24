@@ -1,13 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.TapizMail" parent="Theme.AppCompat.NoActionBar">
+    <style name="Theme.Mailbloom" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
-    <!-- Unified Tapiz splash (same recipe in LMS / Boards / Status): theme-aware
-         canvas + the app's primary logo glyph. -->
-    <style name="Theme.TapizMail.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.Mailbloom.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
-        <item name="postSplashScreenTheme">@style/Theme.TapizMail</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_origami</item>
+        <item name="postSplashScreenTheme">@style/Theme.Mailbloom</item>
+    </style>
+    <!-- One per app icon, so the splash screen can match the chosen one (Android 12+). -->
+    <style name="Theme.Mailbloom.Splash.Cut">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_cut</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Origami">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_origami</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Seal">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_seal</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Sprout">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_sprout</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Monogram">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_monogram</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Line">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_line</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Tulip">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_tulip</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Layers">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_layers</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Orbit">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_orbit</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Letter">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_letter</item>
     </style>
 </resources>

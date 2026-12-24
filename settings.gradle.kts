@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Tapiz Mail"
+rootProject.name = "Mailbloom"
 include(":app")

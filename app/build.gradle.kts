@@ -20,15 +20,21 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "rs.tapizlabs.mail"
+    namespace = "com.stative.mailbloom"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "rs.tapizlabs.mail"
+        applicationId = "com.stative.mailbloom"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.031026.1-a"
+        versionCode = 1
+        versionName = "2.241226-a"
+        // Application (client) id of the Entra app registration used for Microsoft sign-in.
+        // Set `mailbloom.msClientId` in gradle.properties (or -P); empty hides nothing but
+        // leaves Outlook accounts unable to sign in.
+        val msClientId = (project.findProperty("mailbloom.msClientId") as String?).orEmpty()
+        buildConfigField("String", "MS_CLIENT_ID", "\"$msClientId\"")
     }
 
     signingConfigs {
@@ -88,7 +94,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
@@ -125,6 +130,9 @@ dependencies {
 
     // kotlinx.serialization (category rules / swipe config JSON where needed)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // Fingerprint/face app lock
+    implementation("androidx.biometric:biometric:1.1.0")
 
     // Splash screen
     implementation("androidx.core:core-splashscreen:1.0.1")

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Exposes the app's supported languages in system Settings → App languages
-     (Android 13+). Must mirror the in-app language picker (SR/EN only). -->
+<!-- Languages offered in system Settings → App languages (Android 13+). Mirrors AppLanguage. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="sr" />
     <locale android:name="en" />
+    <locale android:name="nl" />
+    <locale android:name="de" />
+    <locale android:name="es" />
+    <locale android:name="fr" />
 </locale-config>

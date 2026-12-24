@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Mailbloom.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_origami</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_branding</item>
+        <item name="postSplashScreenTheme">@style/Theme.Mailbloom</item>
+    </style>
+    <!-- The per-icon splashes again, with the platform attribute setSplashScreenTheme() reads. -->
+    <style name="Theme.Mailbloom.Splash.Cut">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_cut</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_cut</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Origami">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_origami</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_origami</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Seal">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_seal</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_seal</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Sprout">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_sprout</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_sprout</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Monogram">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_monogram</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_monogram</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Line">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_line</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_line</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Tulip">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_tulip</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_tulip</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Layers">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_layers</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_layers</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Orbit">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_orbit</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_orbit</item>
+    </style>
+    <style name="Theme.Mailbloom.Splash.Letter">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_letter</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_letter</item>
+    </style>
+</resources>
