@@ -42,3 +42,7 @@ Kotlin, Jetpack Compose, Hilt, Room, WorkManager and JavaMail. See [MAP.md](MAP.
 ---
 
 Made by [Stative Software Solution](https://stative.nl).
+
+## License
+
+[Apache-2.0](LICENSE). Originally created by Danijel Jovanović, [Stative Software Solutions](https://stative.nl). If you distribute this work, or a work based on it, keep the [NOTICE](NOTICE) file.
