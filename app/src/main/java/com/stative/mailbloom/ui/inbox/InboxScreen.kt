@@ -2,6 +2,7 @@
 
 package com.stative.mailbloom.ui.inbox
 
+import com.stative.mailbloom.ui.components.DeliverySheet
 import com.stative.mailbloom.ui.components.laterLabel
 import com.stative.mailbloom.ui.components.LaterSheet
 import com.stative.mailbloom.core.model.LaterChoice
@@ -144,6 +145,8 @@ fun InboxScreen(
     viewModel: InboxViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val askAboutDelivery by viewModel.askAboutDelivery.collectAsStateWithLifecycle()
+    if (askAboutDelivery && state.accounts.isNotEmpty()) DeliverySheet(onDismiss = viewModel::dismissDeliveryPrompt)
     val strings = LocalStrings.current
     var showAccounts by rememberSaveable { mutableStateOf(false) }
     var confirmEmptyTrash by rememberSaveable { mutableStateOf(false) }

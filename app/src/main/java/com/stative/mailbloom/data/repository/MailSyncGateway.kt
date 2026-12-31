@@ -1,5 +1,6 @@
 package com.stative.mailbloom.data.repository
 
+import com.stative.mailbloom.sync.NewMailNotifier
 import android.webkit.MimeTypeMap
 import android.net.Uri
 import com.sun.mail.imap.IMAPStore
@@ -145,6 +146,7 @@ class DefaultMailSyncGateway @Inject constructor(
     private val attachmentDao: AttachmentDao,
     private val contentResolver: android.content.ContentResolver,
     private val attachmentCache: AttachmentCache,
+    private val newMailNotifier: NewMailNotifier,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     @ApplicationScope private val appScope: CoroutineScope,
 ) : MailSyncGateway {
@@ -259,6 +261,7 @@ class DefaultMailSyncGateway @Inject constructor(
         // never see the new local value without also knowing not to overwrite it.
         syncRepository.markFlagsChangedLocally(messageId)
         messageDao.setRead(messageId, isRead)
+        if (isRead) newMailNotifier.dismiss(listOf(messageId))
         return withRemoteMessage(messageId) { store, folderInfo, uid, uidValidity ->
             imapClient.setMessageSeen(store, folderInfo, uid, isRead, uidValidity)
         }.onSuccess { syncRepository.markFlagPushSucceeded(messageId) }
@@ -347,6 +350,7 @@ class DefaultMailSyncGateway @Inject constructor(
                             runCatching { store.close() }
                         }
                         messages.forEach { messageDao.deleteById(it.id) }
+                        newMailNotifier.dismiss(messages.map { it.id })
                         attachmentCache.deleteForMessages(messages.map { it.id })
                     }
                 } catch (e: CancellationException) {

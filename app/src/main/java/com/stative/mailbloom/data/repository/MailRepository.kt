@@ -1,5 +1,6 @@
 package com.stative.mailbloom.data.repository
 
+import com.stative.mailbloom.sync.NewMailNotifier
 import com.stative.mailbloom.data.local.dao.ThreadRow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -135,6 +136,7 @@ class RoomMailRepository @Inject constructor(
     private val attachmentDao: AttachmentDao,
     private val folderDao: FolderDao,
     private val attachmentCache: AttachmentCache,
+    private val newMailNotifier: NewMailNotifier,
     @ApplicationContext private val context: Context,
 ) : MailRepository {
 
@@ -255,6 +257,7 @@ class RoomMailRepository @Inject constructor(
         // accountId+originFolderId+uid still resolves the server-side message later for a
         // remote flag/delete mutation (see MailSyncGateway.deleteMessageRemote) or a restore.
         messageDao.moveToTrash(messageId, trashFolderId)
+        newMailNotifier.dismiss(listOf(messageId))
     }
 
     override suspend fun restoreFromTrash(messageId: String) {

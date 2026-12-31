@@ -64,13 +64,14 @@ class MailSyncAlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    /** Alarm broadcasts are delivered as foreground broadcasts, so this receiver has ~10s
+    /** Only the inbox: in Doze the network is open for a few seconds after an alarm, and the
+     * periodic worker covers the other folders. Alarm broadcasts are delivered as foreground broadcasts, so this receiver has ~10s
      * before the system reports an ANR and kills the process — while a full account sync on a
-     * slow server easily takes longer. The sync itself runs on the application scope (it
+     * slow server can take longer. The sync itself runs on the application scope (it
      * keeps going past this receiver), and if it hasn't finished within the budget the work
      * is also handed to WorkManager, which can hold the process alive properly. */
     private suspend fun syncWithinBroadcastBudget(accountId: String) {
-        val sync = appScope.launch { runCatching { syncRepository.syncAccount(accountId) } }
+        val sync = appScope.launch { runCatching { syncRepository.syncInbox(accountId) } }
         val finished = withTimeoutOrNull(BROADCAST_BUDGET_MS) { sync.join() } != null
         if (!finished) syncScheduler.syncNow(accountId)
     }

@@ -347,6 +347,8 @@ internal object SrStrings : Strings {
     override fun copyright(value: String) = "© $value Stative Software Solution. Sva prava zadržana."
     override val exactAlarmsAction = "Otvori „Alarmi i podsetnici“"
     override val exactAlarmsSub = "Bez te dozvole zakazano slanje, podsetnici i provera nove pošte mogu da kasne."
+    override val lateMailTitle = "Da pošta ne kasni"
+    override val batteryAction = "Otvori podešavanja baterije"
 
     // counts
     override fun messagesCount(count: Int) = "$count ${serbianPlural(count, "poruka", "poruke", "poruka")}"

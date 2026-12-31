@@ -347,6 +347,8 @@ internal object EsStrings : Strings {
     override fun copyright(value: String) = "© $value Stative Software Solution. Todos los derechos reservados."
     override val exactAlarmsAction = "Abrir «Alarmas y recordatorios»"
     override val exactAlarmsSub = "Sin ese permiso, los envíos programados, los recordatorios y la comprobación del correo pueden retrasarse."
+    override val lateMailTitle = "Para que el correo no se retrase"
+    override val batteryAction = "Abrir ajustes de batería"
 
     // counts
     override fun messagesCount(count: Int) = "$count ${plural(count, "mensaje", "mensajes")}"

@@ -18,11 +18,11 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.stative.mailbloom.ui.i18n.LocalStrings
 import com.stative.mailbloom.ui.theme.MailTheme
 
-private fun Context.exactAlarmsAllowed(): Boolean =
+internal fun Context.exactAlarmsAllowed(): Boolean =
     Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
         getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() != false
 
-private fun Context.openExactAlarmSettings() {
+internal fun Context.openExactAlarmSettings() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
     runCatching {
         startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))

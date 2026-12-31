@@ -29,12 +29,18 @@ private val InitialStyle = appStyle(17f, FontWeight.SemiBold)
 @Composable
 fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     val fill = remember(name) {
-        val hue = AvatarHues[name.lowercase().hashCode().mod(AvatarHues.size)]
-        Brush.linearGradient(listOf(oklch(.66f, .13f, hue), oklch(.50f, .15f, hue)))
+        val (from, to) = avatarColors(name)
+        Brush.linearGradient(listOf(from, to))
     }
     Box(modifier.size(size).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
         Text(initialOf(name), style = InitialStyle, color = Color.White)
     }
+}
+
+/** The two ends of the gradient behind [name]'s initial. */
+internal fun avatarColors(name: String): Pair<Color, Color> {
+    val hue = AvatarHues[name.lowercase().hashCode().mod(AvatarHues.size)]
+    return oklch(.66f, .13f, hue) to oklch(.50f, .15f, hue)
 }
 
 fun initialOf(name: String): String =

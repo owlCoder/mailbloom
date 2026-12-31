@@ -42,7 +42,6 @@ class SyncScheduler @Inject constructor(
 
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
-            .setRequiresBatteryNotLow(true)
             .build()
 
         val request = PeriodicWorkRequestBuilder<MailSyncWorker>(intervalMinutes, TimeUnit.MINUTES)

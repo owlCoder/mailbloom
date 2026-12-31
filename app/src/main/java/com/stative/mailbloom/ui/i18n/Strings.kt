@@ -370,6 +370,8 @@ interface Strings {
     fun copyright(value: String): String
     val exactAlarmsAction: String
     val exactAlarmsSub: String
+    val lateMailTitle: String
+    val batteryAction: String
 
     // counts
     fun messagesCount(count: Int): String

@@ -122,6 +122,16 @@ class InboxViewModel @Inject constructor(
     private val transient = MutableStateFlow(Transient())
     private var undoExpiry: Job? = null
 
+    /** Whether to ask for the settings background mail checks need (see DeliverySheet). */
+    val askAboutDelivery: StateFlow<Boolean> =
+        combine(prefsStore.notificationsEnabledPref, prefsStore.deliveryPromptDismissed) { notify, dismissed ->
+            notify && !dismissed
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun dismissDeliveryPrompt() {
+        viewModelScope.launch { prefsStore.dismissDeliveryPrompt() }
+    }
+
     /** Folders that returned an empty older page; not asked again until the next refresh. */
     private var exhaustedFolderIds = emptySet<String>()
 

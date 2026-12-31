@@ -347,6 +347,8 @@ internal object DeStrings : Strings {
     override fun copyright(value: String) = "© $value Stative Software Solution. Alle Rechte vorbehalten."
     override val exactAlarmsAction = "„Wecker & Erinnerungen“ öffnen"
     override val exactAlarmsSub = "Ohne diese Berechtigung können geplantes Senden, Erinnerungen und der Abruf verspätet sein."
+    override val lateMailTitle = "Damit E-Mails pünktlich sind"
+    override val batteryAction = "Akku-Einstellungen öffnen"
 
     // counts
     override fun messagesCount(count: Int) = "$count ${plural(count, "Nachricht", "Nachrichten")}"

@@ -10,6 +10,10 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.Person
+import androidx.core.content.LocusIdCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -59,6 +63,7 @@ class NewMailNotifier @Inject constructor(
                 notificationIdFor(message.id),
                 buildSingleMessageNotification(channelId, soundEnabled, accountDisplayName, message, strings, isGrouped = false),
             )
+            unlistShortcuts(messages)
             return
         }
 
@@ -75,12 +80,26 @@ class NewMailNotifier @Inject constructor(
             )
         }
         manager.notify(SUMMARY_NOTIFICATION_ID, buildSummaryNotification(channelId, soundEnabled, accountDisplayName, messages, strings))
+        unlistShortcuts(messages)
     }
 
     /** The reminder the user asked for, so it is shown whatever the new-mail switch says. */
     suspend fun notifyReminder(accountDisplayName: String, message: MessageEntity) {
         val strings = stringsFor(prefsStore.languagePref.first())
         post(message, strings.reminderTitle(message.fromName.ifBlank { message.fromAddress }), accountDisplayName, strings)
+    }
+
+    /** Takes down the notifications of mail that has been opened, read or removed. The group
+     * goes with its last message: the system would otherwise leave the empty stack behind. */
+    fun dismiss(messageIds: Collection<String>) {
+        if (messageIds.isEmpty()) return
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val ids = messageIds.mapTo(HashSet()) { notificationIdFor(it) }
+        // Read before cancelling, which the system carries out on its own time.
+        val shown = manager.activeNotifications
+        ids.forEach(manager::cancel)
+        val grouped = shown.filter { it.notification.group == GROUP_KEY && it.id != SUMMARY_NOTIFICATION_ID }
+        if (grouped.any { it.id in ids } && grouped.all { it.id in ids }) manager.cancel(SUMMARY_NOTIFICATION_ID)
     }
 
     /** A scheduled message that could not be sent; tapping opens the list it is waiting in. */
@@ -113,11 +132,21 @@ class NewMailNotifier @Inject constructor(
         isGrouped: Boolean,
     ): Notification {
         val senderLabel = message.fromName.ifBlank { message.fromAddress }
+        val sender = personFor(message, senderLabel)
+        val subject = message.subject.ifBlank { strings.detailNoSubject }
+        val text = if (message.snippet.isBlank()) subject else "$subject\n${message.snippet}"
+        val shortcutId = publishShortcut(message, sender, senderLabel)
         return NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(senderLabel)
-            .setContentText(message.subject.ifBlank { strings.detailNoSubject })
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message.snippet.ifBlank { message.subject }))
+            .setContentText(subject)
+            .setStyle(
+                NotificationCompat.MessagingStyle(Person.Builder().setName(accountDisplayName.ifBlank { "Mailbloom" }).build())
+                    .addMessage(text, message.sentAt, sender),
+            )
+            .setShortcutId(shortcutId)
+            .setLocusId(LocusIdCompat(shortcutId))
+            .setCategory(NotificationCompat.CATEGORY_EMAIL)
             .setSubText(accountDisplayName)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
@@ -125,6 +154,38 @@ class NewMailNotifier @Inject constructor(
             .apply { if (isGrouped) setGroup(GROUP_KEY) }
             .applyPreOSound(soundEnabled)
             .build()
+    }
+
+    private fun personFor(message: MessageEntity, label: String): Person =
+        Person.Builder()
+            .setName(label)
+            .setKey(message.fromAddress.lowercase())
+            .setIcon(senderIcon(label))
+            .build()
+
+    /** Android puts a person's picture where the app icon was only for a notification tied to
+     * a long-lived shortcut. Returns the shortcut's id. */
+    private fun publishShortcut(message: MessageEntity, sender: Person, label: String): String {
+        val id = shortcutId(message)
+        val shortcut = ShortcutInfoCompat.Builder(context, id)
+            .setShortLabel(label.ifBlank { "Mailbloom" })
+            .setIcon(sender.icon)
+            .setPerson(sender)
+            .setLongLived(true)
+            .setLocusId(LocusIdCompat(id))
+            .setIntent(Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW))
+            .build()
+        // Without it the notification still arrives, only with the plain layout.
+        runCatching { ShortcutManagerCompat.pushDynamicShortcut(context, shortcut) }
+        return id
+    }
+
+    private fun shortcutId(message: MessageEntity) = "sender:${message.fromAddress.lowercase()}"
+
+    /** Takes the senders back out of the app icon's menu once their notifications are up. The
+     * system keeps a long-lived shortcut for as long as a notification uses it. */
+    private fun unlistShortcuts(messages: List<MessageEntity>) {
+        runCatching { ShortcutManagerCompat.removeDynamicShortcuts(context, messages.map(::shortcutId)) }
     }
 
     private fun buildSummaryNotification(

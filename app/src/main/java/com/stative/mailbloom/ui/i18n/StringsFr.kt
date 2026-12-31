@@ -347,6 +347,8 @@ internal object FrStrings : Strings {
     override fun copyright(value: String) = "© $value Stative Software Solution. Tous droits réservés."
     override val exactAlarmsAction = "Ouvrir « Alarmes et rappels »"
     override val exactAlarmsSub = "Sans cette autorisation, les envois programmés, les rappels et la relève peuvent être en retard."
+    override val lateMailTitle = "Pour recevoir le courrier à temps"
+    override val batteryAction = "Ouvrir les réglages de batterie"
 
     // counts
     override fun messagesCount(count: Int) = "$count ${frenchPlural(count, "message", "messages")}"

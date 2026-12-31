@@ -138,7 +138,9 @@ class SyncRepository @Inject constructor(
                     !folder.id.startsWith(LOCAL_FOLDER_ID_PREFIX) &&
                         folder.type in SYNCED_FOLDER_TYPES &&
                         (typeFilter == null || folder.type == typeFilter)
-                }
+                    // The inbox first: a background pass may be cut off before the last folder,
+                    // and new mail is what it is there for.
+                }.sortedBy { it.type != FolderType.INBOX }
                 var newCount = 0
                 var inboxFailure: Exception? = null
                 for (folder in folders) {
@@ -236,6 +238,12 @@ class SyncRepository @Inject constructor(
         }
 
         snapshot.remoteFlags?.let { remote ->
+            // Read or removed elsewhere: its notification has nothing left to say.
+            newMailNotifier.dismiss(
+                localRows.filter { row ->
+                    !locallyChangedFlags.containsKey(row.id) && remote[row.uid].let { it == null || it.isRead }
+                }.map { it.id },
+            )
             for (row in localRows) {
                 val remoteFlags = remote[row.uid]
                 when {

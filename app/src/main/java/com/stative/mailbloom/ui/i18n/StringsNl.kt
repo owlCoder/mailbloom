@@ -347,6 +347,8 @@ internal object NlStrings : Strings {
     override fun copyright(value: String) = "© $value Stative Software Solution. Alle rechten voorbehouden."
     override val exactAlarmsAction = "“Wekkers en herinneringen” openen"
     override val exactAlarmsSub = "Zonder die toestemming kunnen gepland verzenden, herinneringen en e-mailcontrole te laat zijn."
+    override val lateMailTitle = "Zodat mail op tijd komt"
+    override val batteryAction = "Batterij-instellingen openen"
 
     // counts
     override fun messagesCount(count: Int) = "$count ${plural(count, "bericht", "berichten")}"

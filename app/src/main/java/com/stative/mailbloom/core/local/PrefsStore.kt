@@ -64,6 +64,11 @@ class PrefsStore @Inject constructor(@ApplicationContext private val ctx: Contex
 
     suspend fun notificationsEnabledBlocking(): Boolean = notificationsEnabledPref.first()
 
+    /** The user answered "not now" to the sheet about late mail. */
+    val deliveryPromptDismissed: Flow<Boolean> = read { it[KEY_DELIVERY_PROMPT_DISMISSED] ?: false }
+
+    suspend fun dismissDeliveryPrompt() = write(KEY_DELIVERY_PROMPT_DISMISSED, true)
+
     /** Silent unless the user turns the sound on. */
     val notificationSoundEnabledPref: Flow<Boolean> = read { it[KEY_NOTIFICATION_SOUND] ?: false }
 
@@ -145,6 +150,7 @@ class PrefsStore @Inject constructor(@ApplicationContext private val ctx: Contex
 
     private companion object {
         val KEY_APP_LOCK = booleanPreferencesKey("app_lock")
+        val KEY_DELIVERY_PROMPT_DISMISSED = booleanPreferencesKey("delivery_prompt_dismissed")
         val KEY_MUTED_ACCOUNTS = stringSetPreferencesKey("muted_accounts")
         val KEY_QUIET = booleanPreferencesKey("quiet_hours")
         val KEY_QUIET_START = intPreferencesKey("quiet_start")

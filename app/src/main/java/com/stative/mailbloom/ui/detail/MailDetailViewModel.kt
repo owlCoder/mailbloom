@@ -1,5 +1,6 @@
 package com.stative.mailbloom.ui.detail
 
+import com.stative.mailbloom.sync.NewMailNotifier
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -83,6 +84,7 @@ class MailDetailViewModel @Inject constructor(
     private val syncGateway: MailSyncGateway,
     private val moveQueue: MoveQueue,
     private val later: LaterActions,
+    private val notifier: NewMailNotifier,
     prefsStore: PrefsStore,
 ) : ViewModel() {
 
@@ -155,6 +157,8 @@ class MailDetailViewModel @Inject constructor(
             val unread = conversation.first().filterNot { it.isRead }.map { it.id }
             val first = repository.getMessageOnce(openId.value)
             val opened = listOfNotNull(first?.takeUnless { it.isRead }?.id)
+            // Also for mail already read, say on another client, whose notification is still up.
+            notifier.dismiss(conversation.first().map { it.id } + openId.value)
             (unread + opened).distinct().forEach { syncGateway.setRead(it, true) }
         }
     }
@@ -164,6 +168,7 @@ class MailDetailViewModel @Inject constructor(
         viewState.update { ViewState() }
         handle["messageId"] = id
         openId.value = id
+        notifier.dismiss(listOf(id))
         viewModelScope.launch {
             val message = repository.getMessageOnce(id) ?: return@launch
             if (!message.isRead) syncGateway.setRead(id, true)
